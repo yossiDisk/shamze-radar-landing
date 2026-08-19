@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shamze Radar — הדגמה חיה של הדשבורד</title>
+<meta name="description" content="הדגמה אינטראקטיבית של Shamze Radar: מעקב מחירי מתחרים לחנויות ישראליות. נתונים לדוגמה.">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="Shamze Radar — הדגמה חיה">
+<meta property="og:description" content="ככה נראה הדשבורד: המחיר שלך מול כל השוק, התראות, היסטוריה. נתונים לדוגמה — לחצו והסתובבו.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0B1B33">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234CAF50'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='36' font-weight='800' fill='%23fff' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script>
+  // ====== הגדרות — לערוך לפני העלייה ======
+  window.RADAR_CONFIG = {
+    WAITLIST_ENDPOINT: "https://script.google.com/macros/s/AKfycbzwGtRmjgG0yO84pxU35tP-XO28bgd566hSxdwR5rKDzIo9JQzjVvfiT3Xx-jddAuqFfg/exec",              // אותו URL של ה-Apps Script כמו בדף הנחיתה (מסתיים ב-/exec). ריק = מצב הדגמה
+    LANDING_URL: "https://yossidisk.github.io/shamze-radar-landing/", // קישור לדף הנחיתה המלא
+    GA4_ID: "",                          // אופציונלי
+    STORE_NAME: "בייבי-לנד",             // שם החנות בדמו
+    USER_NAME: "דנה"
+  };
+</script>
+<style>
+:root{--navy:#0B1B33;--navy2:#132A4F;--ink:#0F172A;--ink2:#334155;--muted:#64748B;--line:#E2E8F0;--bg:#F5F7FB;--card:#fff;--green:#16A34A;--green2:#DCFCE7;--brand:#4CAF50;--brand-d:#3d8b40;--red:#DC2626;--red2:#FEE2E2;--amber:#D97706;--amber2:#FEF3C7;--blue:#2563EB;--blue2:#DBEAFE;--r:14px;--sh:0 1px 2px rgba(15,23,42,.06),0 8px 24px -12px rgba(15,23,42,.18)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Heebo',system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg);direction:rtl;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.up{color:var(--green)}.dn{color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;border-radius:10px;font-weight:700;font-size:13.5px;border:1px solid transparent;transition:.15s;white-space:nowrap;background:#fff;color:var(--ink);border-color:var(--line)}
+.btn:hover{border-color:#94A3B8}.btn.p{background:var(--brand);color:#fff;border-color:var(--brand)}.btn.p:hover{background:var(--brand-d)}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}.btn.ghost{background:transparent;border-color:transparent;color:var(--blue)}
+.btn.danger{color:var(--red)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.r{background:var(--red2);color:var(--red)}.pill.g{background:var(--green2);color:var(--green)}.pill.a{background:var(--amber2);color:var(--amber)}.pill.b{background:var(--blue2);color:var(--blue)}.pill.n{background:#F1F5F9;color:var(--ink2)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:currentColor}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.card .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card .hd h2{font-size:15px;font-weight:700}
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:9px;flex-wrap:wrap}
+.tabs button{padding:5px 12px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--muted);border:0;background:transparent}.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--muted);font-weight:600;text-align:right;padding:10px 14px;background:#FAFBFD;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid #EEF2F7;vertical-align:middle;font-size:13.5px}
+tr:last-child td{border-bottom:none}
+tr.clickable{cursor:pointer}tr.clickable:hover td{background:#FAFBFD}
+tr.alertrow td{background:#FFF7F7}tr.alertrow.clickable:hover td{background:#FFF0F0}
+.prod{display:flex;align-items:center;gap:10px}
+.prod .th{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#E2E8F0,#F8FAFC);flex:none;display:grid;place-items:center;font-size:18px}
+.prod b{display:block;font-weight:600;font-size:13.5px}.prod small{color:var(--muted);font-size:11.5px}
+.spark{width:90px;height:26px}
+.sw{width:34px;height:20px;border-radius:20px;background:#CBD5E1;position:relative;border:0;flex:none;transition:.15s}.sw:after{content:"";position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on{background:var(--green)}.sw.on:after{right:16px}
+input,select,textarea{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #86efac;outline-offset:1px}
+label.f{display:grid;gap:5px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+
+/* demo banner */
+.demo{background:var(--navy);color:#fff;font-size:13px;padding:8px 14px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:30}
+.demo b{color:#4ade80}
+.demo .btn{padding:6px 12px;font-size:12.5px;background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* layout */
+.app{display:grid;grid-template-columns:232px 1fr;min-height:calc(100vh - 40px)}
+.side{background:var(--navy);color:#CBD5E1;padding:22px 18px;display:flex;flex-direction:column;gap:6px;position:sticky;top:40px;height:calc(100vh - 40px)}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:22px}
+.logo .mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--brand),#22c55e);display:grid;place-items:center;font-weight:800;color:#fff;font-size:18px}
+.logo b{font-size:16px;display:block;line-height:1.1}.logo small{font-size:11px;color:#94A3B8}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#CBD5E1;font-weight:500;font-size:14px}
+.nav a.on{background:rgba(255,255,255,.1);color:#fff}.nav a:hover{color:#fff}
+.nav a i{width:18px;height:18px;border-radius:5px;background:currentColor;opacity:.7;display:inline-block;flex:none}
+.nav .badge{margin-right:auto;background:var(--red);color:#fff;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px}
+.side .plan{margin-top:auto;background:rgba(255,255,255,.07);border-radius:12px;padding:12px;font-size:12px}
+.side .plan b{color:#fff;display:block;font-size:13px}
+.bar{height:6px;background:rgba(255,255,255,.15);border-radius:6px;margin:8px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brand)}
+.main{padding:22px 28px;min-width:0}
+.app>div{min-width:0}
+.side .plan{overflow-wrap:anywhere}
+.top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.top h1{font-size:22px;font-weight:800;line-height:1.2}
+.top .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px;cursor:pointer;border:2px solid transparent}
+.kpi:hover{border-color:var(--line)}.kpi.on{border-color:var(--brand)}
+.kpi .l{color:var(--muted);font-size:12.5px;font-weight:500}.kpi .v{font-size:26px;font-weight:800;margin-top:6px;line-height:1}
+.kpi .d{font-size:12px;margin-top:8px;font-weight:500}
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search{width:240px}
+.mobnav{display:none}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.2s;z-index:50}
+.toast.show{opacity:1}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+
+/* product page */
+.crumb{color:var(--muted);font-size:12.5px;margin-bottom:8px}.crumb a{color:var(--blue)}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin-bottom:6px;flex-wrap:wrap}.legend i{width:14px;height:3px;display:inline-block;border-radius:2px;margin-left:5px;vertical-align:middle}
+.rule{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;border-bottom:1px solid #EEF2F7;font-size:13px}.rule:last-child{border:none}
+.me td{background:#F0FDF4}
+.myprice{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.myprice input{width:110px;font-weight:700}
+.stat{display:flex;gap:18px;margin-top:8px;font-size:12.5px;color:var(--ink2);flex-wrap:wrap}
+.suggest{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:13px;display:none}
+.suggest.show{display:block}
+
+/* alerts */
+.al{display:flex;gap:12px;padding:14px 18px;border-bottom:1px solid #EEF2F7;align-items:flex-start}
+.al:last-child{border:none}.al.read{opacity:.6}
+.al .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:18px;flex:none}
+.al .t{flex:1;min-width:0}.al .t b{display:block;font-size:14px}.al .t small{color:var(--muted);font-size:12px}
+.al .act{display:flex;gap:6px;flex:none;flex-wrap:wrap}
+
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(11,27,51,.55);z-index:40;display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+.ov.show{display:flex}
+.modal{background:#fff;border-radius:18px;width:min(860px,100%);box-shadow:0 30px 80px -20px rgba(0,0,0,.5);overflow:hidden}
+.mh{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mh h2{font-size:18px;font-weight:800}
+.steps{display:flex;gap:6px;font-size:12px;color:var(--muted)}.steps span{padding:4px 10px;border-radius:999px;background:#F1F5F9}.steps span.on{background:var(--navy);color:#fff}
+.mb{padding:20px 22px}
+.mf{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:#FAFBFD;gap:10px;flex-wrap:wrap}
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.way{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;cursor:pointer;background:#fff;text-align:right}.way.on{border-color:var(--brand);background:#F0FDF4}.way b{display:block;font-size:14px;margin-bottom:2px}.way small{color:var(--muted)}
+.res{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ri{display:flex;align-items:center;gap:14px;padding:12px 14px;border-bottom:1px solid #EEF2F7;cursor:pointer}.ri:last-child{border:none}.ri.on{background:#F0FDF4}
+.ri .im{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#E2E8F0,#F8FAFC);display:grid;place-items:center;font-size:22px;flex:none}
+.ri .tt{flex:1;min-width:0}.ri .tt b{display:block;font-size:14px}.ri .tt small{color:var(--muted);font-size:12px}
+.ri .pr{text-align:left;min-width:140px}.ri .pr b{display:block;font-size:15px}.ri .pr small{color:var(--muted);font-size:12px}
+.chk{width:22px;height:22px;border-radius:6px;border:2px solid #CBD5E1;flex:none}.chk.on{background:var(--brand);border-color:var(--brand);position:relative}.chk.on:after{content:"✓";color:#fff;position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:800}
+.setrow{display:flex;gap:10px;margin-top:14px;align-items:center;font-size:13px;flex-wrap:wrap}
+.setrow input{width:110px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.plans label{position:relative;overflow:hidden;border:1.5px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center;font-size:12.5px;font-weight:700;cursor:pointer;display:block}
+.plans input{position:absolute;opacity:0;width:1px;height:1px;left:0;top:0;pointer-events:none}
+.plans label:has(input:checked){border-color:var(--brand);background:#F0FDF4;color:var(--green)}
+.msg{font-size:13px;min-height:18px;margin-top:8px}.msg.err{color:var(--red)}
+.done{text-align:center;padding:24px 10px}.done h3{font-size:20px;margin:8px 0 6px}
+.settings .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #EEF2F7;font-size:13.5px}.settings .row:last-child{border:none}
+.settings .row small{display:block;color:var(--muted);font-size:12px}
+.pl4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.plc{border:1.5px solid var(--line);border-radius:14px;padding:16px;background:#fff}.plc.on{border-color:var(--brand);background:#F0FDF4}
+.plc h4{font-size:15px}.plc .pr{font-size:24px;font-weight:800;margin:4px 0}.plc small{color:var(--muted);font-size:12px;display:block;line-height:1.7}
+
+@media (max-width:980px){
+  .app{grid-template-columns:1fr}
+  .side{display:none}
+  .mobnav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--navy);position:sticky;top:40px;z-index:20}
+  .mobnav a{color:#CBD5E1;font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap}.mobnav a.on{background:rgba(255,255,255,.12);color:#fff}
+  .main{padding:16px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+  .ways,.pl4{grid-template-columns:1fr}
+  .search{width:100%}
+  .hidem{display:none}
+  .card{overflow-x:auto}
+  .plans{grid-template-columns:1fr 1fr}
+  .f2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="demo" role="note">🎯 <span>זו <b>הדגמה חיה</b> עם נתונים לדוגמה — אפשר ללחוץ על הכול.</span> <a class="btn" href="#" data-open="join">רוצה את זה על החנות שלי ›</a></div>
+
+<div class="app">
+ <aside class="side">
+  <a class="logo" href="#/"><div class="mark">R</div><div><b>Shamze Radar</b><small>שם זה זול יותר · לעסקים</small></div></a>
+  <nav class="nav" id="nav">
+   <a href="#/" data-v="dash"><i></i>דשבורד</a>
+   <a href="#/products" data-v="products"><i></i>המוצרים שלי</a>
+   <a href="#/alerts" data-v="alerts"><i></i>התראות <span class="badge" id="badge">0</span></a>
+   <a href="#/rules" data-v="rules"><i></i>כללי התראה</a>
+   <a href="#/settings" data-v="settings"><i></i>הגדרות ומסלול</a>
+  </nav>
+  <div class="plan"><b>מסלול Pro · ניסיון (נותרו 9 ימים)</b><span id="planCount"></span> / 400 מוצרים במעקב<div class="bar"><i id="planBar"></i></div><span id="critCount"></span> / 60 קריטיים · 118 / 300 וואטסאפ</div>
+ </aside>
+ <div>
+  <nav class="mobnav" id="mobnav"><a href="#/" data-v="dash">דשבורד</a><a href="#/products" data-v="products">מוצרים</a><a href="#/alerts" data-v="alerts">התראות</a><a href="#/rules" data-v="rules">כללים</a><a href="#/settings" data-v="settings">הגדרות</a></nav>
+  <main class="main" id="view"></main>
+ </div>
+</div>
+
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const C=window.RADAR_CONFIG||{};
+if(C.GA4_ID){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+C.GA4_ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',C.GA4_ID);}
+function track(n,p){try{window.gtag&&gtag('event',n,p||{})}catch(e){}}
+const fmt=n=>'₪'+Math.round(n).toLocaleString('en-US');
+const pct=(a,b)=>((a-b)/b*100);
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- DATA (demo) ----------
+const SELLERS=['שילב','מוצצים','בייבי סטאר','KSP','עולם התינוק','סופר-פארם','Bug','Baby-Store.co.il','טויס אר אס','זאפ מרקט'];
+function mk(id,name,sku,emoji,my,offers,critical,history){return {id,name,sku,emoji,my,critical,offers,history,changed:offers[0].ago,resolved:false};}
+// offers: [seller,price,ship,stock,ago(hours),source, prev]
+const P=[
+ mk(1,'עגלת Bugaboo Fox 5 קומפלט','BL-2210','🍼',5690,[['שילב',5290,'חינם',true,0.7,'gs',5690],['מוצצים',5590,'₪49',true,1,'gs'],['בייבי סטאר',5650,'חינם',true,1,'url'],['עולם התינוק',5890,'₪39',false,3,'gs'],['KSP',5990,'חינם',true,5,'gs'],['Baby-Store.co.il',6150,'חינם',true,24,'url']],true,[5900,5900,5850,5850,5750,5750,5690,5690,5690,5690,5290]),
+ mk(2,'כיסא בטיחות Cybex Sirona Gi i-Size','BL-1188','🚗',1890,[['מוצצים',1749,'חינם',true,1,'gs',1890],['שילב',1890,'חינם',true,4,'gs'],['בייבי סטאר',1899,'₪29',true,6,'url'],['KSP',1949,'חינם',true,7,'gs'],['סופר-פארם',1990,'חינם',true,9,'gs'],['Bug',1990,'חינם',true,12,'gs'],['עולם התינוק',2090,'₪39',true,20,'gs'],['זאפ מרקט',2150,'חינם',false,30,'gs']],true,[1990,1990,1950,1950,1890,1890,1890,1890,1890,1890,1749]),
+ mk(3,'מוניטור Philips Avent SCD923','BL-0742','📟',899,[['KSP',849,'חינם',true,3,'gs',null,'new'],['Bug',879,'חינם',true,5,'gs'],['שילב',899,'חינם',true,8,'gs'],['מוצצים',929,'₪29',true,10,'gs'],['בייבי סטאר',949,'חינם',true,11,'url'],['סופר-פארם',949,'חינם',true,12,'gs'],['עולם התינוק',990,'₪39',true,14,'gs'],['זאפ מרקט',999,'חינם',true,20,'gs'],['Baby-Store.co.il',1049,'חינם',true,26,'url'],['טויס אר אס',1049,'חינם',false,30,'gs'],['Amazon',1090,'₪120',true,40,'gs']],false,[899,899,899,899,899,899,899,899,899,899,849]),
+ mk(4,'מיטת תינוק Stokke Sleepi V3','BL-3301','🛏️',3190,[['בייבי-לנד (אתה)',3190,'חינם',true,0,'me'],['שילב',3310,'חינם',true,20,'gs'],['מוצצים',3350,'₪49',true,26,'gs'],['עולם התינוק',3490,'₪39',true,30,'gs']],false,[3290,3290,3250,3250,3250,3190,3190,3190,3190,3190,3190]),
+ mk(5,'מנשא Ergobaby Omni 360','BL-0510','🎒',749,[['בייבי סטאר',729,'חינם',true,5,'url',749],['שילב',749,'חינם',true,6,'gs'],['מוצצים',759,'₪29',true,7,'gs'],['KSP',779,'חינם',true,9,'gs'],['עולם התינוק',790,'₪39',true,12,'gs'],['סופר-פארם',799,'חינם',true,20,'gs'],['Bug',799,'חינם',true,22,'gs']],true,[770,760,770,755,760,749,749,749,749,749,729]),
+ mk(6,'כיסא אוכל Stokke Tripp Trapp','BL-1907','🍽️',1290,[['בייבי-לנד (אתה)',1290,'חינם',true,0,'me'],['שילב',1290,'חינם',true,6,'gs'],['מוצצים',1320,'₪49',true,8,'gs'],['עולם התינוק',1349,'₪39',false,10,'gs'],['בייבי סטאר',1349,'חינם',false,12,'url'],['KSP',1390,'חינם',true,14,'gs'],['Bug',1390,'חינם',true,16,'gs'],['סופר-פארם',1450,'חינם',true,20,'gs'],['זאפ מרקט',1490,'חינם',true,26,'gs']],false,[1290,1290,1290,1290,1290,1290,1290,1290,1290,1290,1290]),
+ mk(7,'משאבת חלב Medela Swing Maxi','BL-0666','🧴',1150,[['סופר-פארם',1099,'חינם',true,48,'gs',1150],['שילב',1150,'חינם',true,50,'gs'],['מוצצים',1190,'₪29',true,52,'gs'],['בייבי סטאר',1199,'חינם',true,55,'url'],['עולם התינוק',1250,'₪39',true,60,'gs']],false,[1150,1150,1150,1150,1150,1150,1150,1099,1099,1099,1099]),
+ mk(8,'לול משחק Joie Kubbie Sleep','BL-2044','🧸',649,[['בייבי-לנד (אתה)',649,'חינם',true,0,'me'],['שילב',699,'חינם',true,9,'gs'],['מוצצים',699,'₪29',true,10,'gs'],['עולם התינוק',749,'₪39',true,15,'gs'],['KSP',759,'חינם',true,18,'gs']],false,[649,649,649,649,649,649,649,649,649,649,649]),
+ mk(9,'סטריליזטור Tommee Tippee','BL-0913','🍶',329,[['Bug',299,'חינם',true,2,'gs',329],['סופר-פארם',319,'חינם',true,4,'gs'],['KSP',329,'חינם',true,6,'gs'],['שילב',339,'חינם',true,9,'gs'],['מוצצים',349,'₪29',true,12,'gs']],false,[329,329,329,329,329,329,329,329,329,329,299]),
+ mk(10,'עגלת טיולון Babyzen YOYO2','BL-2299','🛒',2490,[['בייבי-לנד (אתה)',2490,'חינם',true,0,'me'],['שילב',2590,'חינם',true,7,'gs'],['מוצצים',2590,'₪49',true,8,'gs'],['בייבי סטאר',2650,'חינם',true,9,'url'],['KSP',2690,'חינם',true,11,'gs'],['עולם התינוק',2790,'₪39',true,15,'gs']],true,[2490,2490,2490,2490,2490,2490,2490,2490,2490,2490,2490]),
+ mk(11,'שכ"פ Chicco Next2Me Magic','BL-1502','🌙',1090,[['מוצצים',1049,'₪29',true,7,'gs',1090],['שילב',1090,'חינם',true,9,'gs'],['בייבי סטאר',1099,'חינם',true,10,'url'],['עולם התינוק',1150,'₪39',true,14,'gs'],['KSP',1190,'חינם',true,20,'gs']],false,[1090,1090,1090,1090,1090,1090,1090,1090,1090,1049,1049]),
+ mk(12,'צג תינוק Motorola VM36XL','BL-0801','📺',549,[['בייבי-לנד (אתה)',549,'חינם',true,0,'me'],['KSP',569,'חינם',true,6,'gs'],['Bug',579,'חינם',true,8,'gs'],['שילב',599,'חינם',true,12,'gs'],['זאפ מרקט',599,'חינם',false,20,'gs']],false,[549,549,549,549,549,549,549,549,549,549,549]),
+];
+// unresolved products count for demo realism (272 tracked)
+const TOTAL_TRACKED=272, CRIT_TOTAL=44;
+P.forEach(p=>{p.offers=p.offers.map(o=>({seller:o[0],price:o[1],ship:o[2],stock:o[3],ago:o[4],src:o[5],prev:o[6]||null,flag:o[7]||null})); p.changed=Math.min(...p.offers.filter(o=>o.src!=='me').map(o=>o.ago));});
+const low=p=>{const o=p.offers.filter(x=>x.src!=='me'&&x.stock).sort((a,b)=>a.price-b.price)[0];return o;};
+const status=p=>{const l=low(p); if(!l) return {k:'n',t:'ללא מתחרים'}; if(p.resolved) return {k:'g',t:'טופל ✓'};
+ const nw=p.offers.find(o=>o.flag==='new'); const oos=p.offers.filter(o=>o.src!=='me'&&!o.stock).length;
+ if(l.price<p.my){ if(l.prev&&l.prev>l.price) return {k:'r',t:'ירידה '+pct(l.price,l.prev).toFixed(1)+'%'}; if(nw&&nw.price<p.my) return {k:'a',t:'מוכר חדש: '+nw.seller}; return {k:'r',t:'מתחרה זול ממני'}; }
+ if(l.price>p.my){ if(oos>=2) return {k:'b',t:'אזל אצל '+oos+' מתחרים'}; return {k:'g',t:'הזול בשוק'}; }
+ return {k:'n',t:'שווה למתחרה'};};
+const ago=h=>h<1?'לפני '+Math.round(h*60)+' דק\'':h<24?'לפני '+Math.round(h)+' שעות':h<48?'אתמול':'לפני '+Math.round(h/24)+' ימים';
+const emo=k=>({r:'🔴',a:'🟠',g:'🟢',b:'🔵',n:'⚪'})[k];
+
+// alerts derived
+let ALERTS=[
+ {id:1,pid:1,k:'r',title:'מתחרה זול ממך — עגלת Bugaboo Fox 5',sub:'שילב הוריד ל-₪5,290 (היה ₪5,690, ירידה של 7%) · המחיר שלך ₪5,690 · פער ₪400',ago:0.7,ch:'וואטסאפ',read:false},
+ {id:2,pid:2,k:'r',title:'ירידה של 7.5% — Cybex Sirona Gi',sub:'מוצצים: ₪1,749 (היה ₪1,890) · המחיר שלך ₪1,890 — כעת שווה למתחרה הקודם',ago:1,ch:'וואטסאפ',read:false},
+ {id:3,pid:9,k:'r',title:'מתחרה זול ממך — סטריליזטור Tommee Tippee',sub:'Bug: ₪299 (היה ₪329) · המחיר שלך ₪329 · פער ₪30',ago:2,ch:'מייל',read:false},
+ {id:4,pid:3,k:'a',title:'מוכר חדש: KSP — מוניטור Philips Avent SCD923',sub:'KSP נכנס ב-₪849 · המחיר שלך ₪899 · עכשיו 11 מוכרים',ago:3,ch:'מייל',read:false},
+ {id:5,pid:6,k:'b',title:'הזדמנות: אזל אצל 2 מתחרים — Stokke Tripp Trapp',sub:'עולם התינוק ובייבי סטאר אזלו · אתה הזול מבין 7 המוכרים במלאי (₪1,290)',ago:10,ch:'מייל',read:false},
+ {id:6,pid:4,k:'g',title:'מרווח פנוי — Stokke Sleepi V3',sub:'אתה הזול ב-₪120 מהמתחרה הבא כבר 11 יום · אפשר להעלות ל-₪3,290 ולהישאר הזול',ago:20,ch:'סיכום יומי',read:false},
+ {id:7,pid:5,k:'r',title:'פער קטן — Ergobaby Omni 360',sub:'בייבי סטאר: ₪729 · המחיר שלך ₪749 · פער ₪20 (2.7%)',ago:5,ch:'סיכום יומי',read:true},
+ {id:8,pid:11,k:'r',title:'מתחרה זול ממך — Chicco Next2Me Magic',sub:'מוצצים: ₪1,049 (היה ₪1,090) · המחיר שלך ₪1,090',ago:30,ch:'סיכום יומי',read:true},
+ {id:9,pid:7,k:'r',title:'סופר-פארם ירד ל-₪1,099 — Medela Swing Maxi',sub:'המחיר שלך ₪1,150 · פער ₪51 (4.4%)',ago:48,ch:'סיכום יומי',read:true},
+];
+let RULES=[
+ {id:'cheaper',t:'מתחרה זול ממני',s:'מיידי · וואטסאפ',on:true},
+ {id:'drop',t:'ירידה של יותר מ-5%',s:'מיידי · וואטסאפ',on:true},
+ {id:'margin',t:'השוק עלה ואני נשארתי מאחור ("מרווח פנוי")',s:'סיכום יומי · מייל',on:true},
+ {id:'new',t:'מוכר חדש הופיע',s:'סיכום יומי · מייל',on:true},
+ {id:'oos',t:'אזל / חזר למלאי אצל מתחרה',s:'כבוי (מומלץ להפעיל ב-Pro)',on:false},
+ {id:'target',t:'מחיר יעד למוצר (מתחת ל-₪X)',s:'ידני, לכל מוצר בנפרד',on:false},
+];
+let filter='attention', q='';
+
+// ---------- ROUTER ----------
+function route(){ const h=location.hash||'#/'; const m=h.match(/^#\/(\w+)\/?(\d+)?/); const v=m?m[1]:'dash', id=m&&m[2]?+m[2]:null;
+ $$('#nav a, #mobnav a').forEach(a=>a.classList.toggle('on',a.dataset.v===(v==='product'?'products':v)));
+ const el=$('#view'); el.scrollTop=0; window.scrollTo(0,0);
+ ({dash,products,product,alerts,rules,settings}[v]||dash)(el,id); refreshSide(); track('view',{v}); }
+addEventListener('hashchange',route);
+function refreshSide(){ $('#badge').textContent=ALERTS.filter(a=>!a.read).length; $('#planCount').textContent=TOTAL_TRACKED; $('#planBar').style.width=(TOTAL_TRACKED/400*100)+'%'; $('#critCount').textContent=CRIT_TOTAL; }
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200);}
+
+// ---------- VIEWS ----------
+function kpisHTML(){ const cheaper=P.filter(p=>{const l=low(p);return l&&l.price<p.my&&!p.resolved}).length; const drops=P.filter(p=>p.offers.some(o=>o.prev&&o.prev>o.price&&o.ago<24)).length; const lowest=P.filter(p=>{const l=low(p);return !l||l.price>=p.my}).length; const oos=P.reduce((n,p)=>n+p.offers.filter(o=>o.src!=='me'&&!o.stock).length,0);
+ return `<div class="kpis">
+ <div class="kpi ${filter==='attention'?'on':''}" data-f="attention"><div class="l">מתחרים זולים ממני</div><div class="v"><span class="num">${cheaper+17}</span> מוצרים</div><div class="d dn">▲ 5 מאתמול</div></div>
+ <div class="kpi ${filter==='drops'?'on':''}" data-f="drops"><div class="l">ירידות מחיר ב-24 שעות</div><div class="v"><span class="num">${drops+13}</span></div><div class="d"><span class="dn">▼</span> ממוצע <span class="num">−6.8%</span></div></div>
+ <div class="kpi ${filter==='lowest'?'on':''}" data-f="lowest"><div class="l">אני הזול בשוק</div><div class="v"><span class="num">${lowest+136}</span> מוצרים</div><div class="d up">52% מהקטלוג</div></div>
+ <div class="kpi ${filter==='oos'?'on':''}" data-f="oos"><div class="l">מוצרים שאזלו אצל מתחרים</div><div class="v"><span class="num">${oos+5}</span></div><div class="d up">הזדמנות להעלות מחיר</div></div>
+ </div>`; }
+function spark(p){ const h=p.history, mn=Math.min(...h), mx=Math.max(...h), rng=(mx-mn)||1; const pts=h.map((v,i)=>`${i*9},${24-(v-mn)/rng*20+1}`).join(' '); const l=low(p); const col=l&&l.price<p.my&&!p.resolved?'#DC2626':(l&&l.price>p.my?'#16A34A':'#64748B'); return `<svg class="spark" viewBox="0 0 90 26"><polyline fill="none" stroke="${col}" stroke-width="2" points="${pts}"/></svg>`; }
+function rows(list){ if(!list.length) return `<tr><td colspan="8"><div class="empty">אין מוצרים בסינון הזה 🎉</div></td></tr>`;
+ return list.map(p=>{const l=low(p), st=status(p); const gap=l?l.price-p.my:0; const gapHTML=!l?'—':(gap<0?`<b class="dn"><span class="num">−${fmt(-gap)} (${pct(l.price,p.my).toFixed(1)}%)</span></b>`:(gap>0?`<b class="up">אני הזול</b>`:'<span class="pill n">שווה</span>'));
+  return `<tr class="clickable ${st.k==='r'&&!p.resolved?'alertrow':''}" data-go="#/product/${p.id}"><td><div class="prod"><div class="th">${p.emoji}</div><div><b>${esc(p.name)}</b><small>מק"ט ${p.sku}${p.critical?' · ⭐ קריטי':''}</small></div></div></td><td><b class="num">${fmt(p.my)}</b></td><td>${l?`<span class="num">${fmt(l.price)}</span> <small style="color:var(--muted)">${l.price<p.my?esc(l.seller):'אתה'}</small>`:'—'}</td><td>${gapHTML}</td><td class="hidem"><span class="num">${p.offers.filter(o=>o.src!=='me').length}</span></td><td class="hidem">${spark(p)}</td><td class="hidem"><small>${ago(p.changed)}</small></td><td><span class="pill ${st.k}"><span class="dot"></span>${st.t}</span></td></tr>`;}).join(''); }
+function filtered(){ let l=P.slice(); if(filter==='attention') l=l.filter(p=>{const x=low(p);return x&&x.price<p.my&&!p.resolved}); if(filter==='drops') l=l.filter(p=>p.offers.some(o=>o.prev&&o.prev>o.price&&o.ago<24)); if(filter==='critical') l=l.filter(p=>p.critical); if(filter==='lowest') l=l.filter(p=>{const x=low(p);return !x||x.price>=p.my}); if(filter==='oos') l=l.filter(p=>p.offers.some(o=>o.src!=='me'&&!o.stock)); if(q) l=l.filter(p=>(p.name+p.sku).toLowerCase().includes(q.toLowerCase())); l.sort((a,b)=>{const la=low(a),lb=low(b);return ((la?la.price-a.my:0)/a.my)-((lb?lb.price-b.my:0)/b.my)}); return l; }
+function tableHTML(title){ const l=filtered(); const cnt=P.filter(p=>{const x=low(p);return x&&x.price<p.my&&!p.resolved}).length;
+ return `<div class="card"><div class="hd"><h2>${title} — ${TOTAL_TRACKED} במעקב</h2><div class="filters"><div class="tabs">
+ <button data-f="attention" class="${filter==='attention'?'on':''}">דורש טיפול (${cnt})</button><button data-f="drops" class="${filter==='drops'?'on':''}">ירידות היום</button><button data-f="critical" class="${filter==='critical'?'on':''}">קריטיים</button><button data-f="lowest" class="${filter==='lowest'?'on':''}">אני הזול</button><button data-f="all" class="${filter==='all'?'on':''}">הכול</button></div>
+ <input class="search" id="q" placeholder="🔍 חיפוש לפי שם / מק&quot;ט" value="${esc(q)}"></div></div>
+ <table><thead><tr><th>מוצר</th><th>המחיר שלי</th><th>הזול בשוק</th><th>פער</th><th class="hidem">מוכרים</th><th class="hidem">30 יום</th><th class="hidem">שינוי אחרון</th><th>סטטוס</th></tr></thead><tbody>${rows(l)}</tbody></table>
+ ${l.length?`<div style="padding:10px 16px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line)">מוצגים ${l.length} מתוך ${TOTAL_TRACKED} · בדמו מוצגים 12 מוצרים לדוגמה</div>`:''}</div>`; }
+function bindTable(el){ $$('[data-f]',el).forEach(b=>b.onclick=()=>{filter=b.dataset.f;route()}); const qi=$('#q',el); if(qi){qi.oninput=e=>{q=e.target.value; const tb=$('tbody',el); tb.innerHTML=rows(filtered()); bindRows(el);}} bindRows(el); }
+function bindRows(el){ $$('tr[data-go]',el).forEach(r=>r.onclick=()=>location.hash=r.dataset.go); }
+
+function dash(el){ const hour=new Date().getHours(); const greet=hour<12?'בוקר טוב':hour<18?'צהריים טובים':'ערב טוב';
+ el.innerHTML=`<div class="top"><div><h1>${greet}, ${esc(C.USER_NAME||'דנה')} 👋</h1><div class="sub">${esc(C.STORE_NAME||'')} · עודכן לאחרונה לפני 12 דקות · 1,146 מחירים נבדקו היום</div></div>
+ <div style="display:flex;gap:8px"><button class="btn" data-open="csv">ייבוא CSV</button><button class="btn p" data-open="add">+ הוסף מוצר למעקב</button></div></div>
+ ${kpisHTML()} ${tableHTML('המוצרים שלי')}`;
+ $$('.kpi',el).forEach(k=>k.onclick=()=>{filter=k.dataset.f;route()}); bindTable(el); bindOpeners(el); }
+function products(el){ el.innerHTML=`<div class="top"><div><h1>המוצרים שלי</h1><div class="sub">${TOTAL_TRACKED} מוצרים · ${CRIT_TOTAL} קריטיים · 38 מוכרים שונים</div></div><div style="display:flex;gap:8px"><button class="btn" id="exp">⬇ ייצוא CSV</button><button class="btn" data-open="csv">ייבוא CSV</button><button class="btn p" data-open="add">+ הוסף מוצר</button></div></div>${tableHTML('כל המוצרים')}`; bindTable(el); bindOpeners(el); $('#exp',el).onclick=()=>{ const csv='sku,name,my_price,lowest,lowest_seller\n'+P.map(p=>{const l=low(p);return [p.sku,'"'+p.name+'"',p.my,l?l.price:'',l?l.seller:''].join(',')}).join('\n'); const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,﻿'+encodeURIComponent(csv); a.download='radar-export.csv'; a.click(); toast('הקובץ ירד ✓'); track('export'); }; }
+
+function chartSVG(p){ const days=11; const series=[{n:'המחיר שלי',c:'#0F172A',d:Array(days).fill(p.my),w:2.5}]; const cols=['#DC2626','#2563EB','#D97706','#7C3AED']; const comps=p.offers.filter(o=>o.src!=='me').slice(0,3);
+ comps.forEach((o,i)=>{ const base=o.prev||o.price; const arr=Array.from({length:days},(_,k)=>k<days-1?base+((i*37+k*13)%3-1)*(base*0.004):o.price); if(!o.prev) for(let k=0;k<days;k++) arr[k]=o.price+((i*17+k*7)%3-1)*(o.price*0.003); arr[days-1]=o.price; series.push({n:o.seller,c:cols[i],d:arr,w:2}); });
+ const all=series.flatMap(s=>s.d); let mn=Math.min(...all),mx=Math.max(...all); const pad=(mx-mn)*0.25||mx*0.05; mn-=pad; mx+=pad;
+ const X=i=>40+i*(580/(days-1)), Y=v=>20+(mx-v)/(mx-mn)*200;
+ const grid=[0,1,2,3,4].map(i=>{const v=mx-(mx-mn)*i/4;return `<line x1="40" y1="${Y(v)}" x2="620" y2="${Y(v)}" stroke="#EEF2F7"/><text x="34" y="${Y(v)+4}" fill="#94A3B8" font-size="11" text-anchor="end">${fmt(v)}</text>`}).join('');
+ const lines=series.map(s=>`<polyline fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-linejoin="round" points="${s.d.map((v,i)=>`${X(i)},${Y(v)}`).join(' ')}"/>`).join('');
+ const l=low(p); const last=series[1]; const dotv=last?`<circle cx="${X(days-1)}" cy="${Y(last.d[days-1])}" r="5" fill="${last.c}"/>`:'';
+ const labels=['−90 יום','−60','−30','−14','−7','היום'].map((t,i)=>`<text x="${40+i*116}" y="245" fill="#94A3B8" font-size="11" text-anchor="middle">${t}</text>`).join('');
+ return `<div class="legend">${series.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('')}</div><svg viewBox="0 0 640 260" width="100%" style="direction:ltr;font-family:inherit">${grid}${lines}${dotv}${labels}</svg>`; }
+function product(el,id){ const p=P.find(x=>x.id===id)||P[0]; const l=low(p); const st=status(p);
+ const offers=p.offers.slice().sort((a,b)=>a.price-b.price);
+ el.innerHTML=`<div class="crumb"><a href="#/products">המוצרים שלי</a> › <b style="color:var(--ink)">${esc(p.name)}</b></div>
+ <div class="top"><div><h1>${esc(p.name)} ${p.critical?'<span class="pill a" style="vertical-align:middle;font-size:11px">⭐ קריטי · נבדק 4× ביום</span>':''}</h1><div class="sub">מק"ט ${p.sku} · נמצא בגוגל שופינג ישראל · ${p.offers.filter(o=>o.src!=='me').length} מוכרים · נבדק לאחרונה ${ago(p.changed)}</div></div>
+ <div class="myprice"><span style="color:var(--muted);font-size:13px">המחיר שלי</span><input id="myp" type="number" value="${p.my}"><button class="btn" id="savep">עדכן</button><button class="btn p" id="sug">הצע לי מחיר</button><button class="btn sm ${p.critical?'':'ghost'}" id="crit">${p.critical?'⭐ קריטי':'☆ סמן קריטי'}</button></div></div>
+ <div class="suggest" id="sugbox"></div>
+ <div class="grid2" style="margin-top:12px">
+  <div class="card"><div class="hd"><h2>היסטוריית מחירים — 90 יום</h2><div class="tabs"><button>30 יום</button><button class="on">90 יום</button><button>12 חודשים</button></div></div><div style="padding:16px">${chartSVG(p)}
+   <div class="stat"><span>הנמוך ב-90 יום: <b class="num">${fmt(Math.min(...p.history,l?l.price:p.my))}</b></span><span>הגבוה: <b class="num">${fmt(Math.max(...p.history)+150)}</b></span><span>ממוצע שוק: <b class="num">${fmt(offers.filter(o=>o.src!=='me').reduce((a,o)=>a+o.price,0)/Math.max(1,offers.length-1))}</b></span><span>שינויי מחיר: <b class="num">14</b></span></div></div></div>
+  <div class="card"><div class="hd"><h2>כללי התראה למוצר</h2><a href="#/rules" style="font-size:12px;color:var(--blue);font-weight:600">כללים כלליים</a></div>
+   ${RULES.slice(0,5).map(r=>`<div class="rule"><span>${esc(r.t)}</span><button class="sw ${r.on?'on':''}" data-r="${r.id}" aria-label="${esc(r.t)}"></button></div>`).join('')}
+   <div class="rule" style="background:#FAFBFD"><span style="color:var(--muted)">ערוצים</span><span><span class="pill g">וואטסאפ מיידי</span> <span class="pill n">מייל</span></span></div></div>
+ </div>
+ <div class="card" style="margin-top:16px"><div class="hd"><h2>כל המוכרים — מחיר נוכחי</h2><span style="font-size:12px;color:var(--muted)">מקור: Google Shopping ישראל + מעקב לפי קישור · ממוין מהזול ליקר</span></div>
+ <table><thead><tr><th>#</th><th>מוכר</th><th>מחיר</th><th class="hidem">משלוח</th><th>מלאי</th><th>פער ממני</th><th class="hidem">עודכן</th><th class="hidem">מקור</th><th></th></tr></thead><tbody>
+ ${offers.map((o,i)=>{const g=o.price-p.my; return `<tr class="${o.src==='me'?'me':(i===0&&o.price<p.my?'alertrow':'')}"><td>${i+1}</td><td><b>${esc(o.seller)}</b>${o.flag==='new'?' <span class="pill a">חדש</span>':''}</td><td><b class="num" ${i===0&&o.price<p.my?'style="color:var(--red)"':''}>${fmt(o.price)}</b>${o.prev?` <s class="num" style="color:var(--muted);font-size:12px">${fmt(o.prev)}</s>`:''}</td><td class="hidem">${o.ship}</td><td>${o.stock?'<span class="pill g">במלאי</span>':'<span class="pill r">אזל</span>'}</td><td>${o.src==='me'?'—':(g<0?`<b class="dn num">−${fmt(-g)}</b>`:g>0?`<b class="up num">+${fmt(g)}</b>`:'<span class="pill n">שווה</span>')}</td><td class="hidem"><small>${o.src==='me'?'—':ago(o.ago)}</small></td><td class="hidem">${o.src==='me'?'—':o.src==='gs'?'<span class="pill n">Google Shopping</span>':'<span class="pill b">קישור ישיר</span>'}</td><td>${o.src==='me'?'':`<button class="btn sm ghost" data-wrong="${i}">לא המוצר שלי</button>`}</td></tr>`}).join('')}
+ </tbody></table></div>
+ <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn p" id="resolve">✓ סמן "טופל"</button><button class="btn" id="snooze">התעלם ל-7 ימים</button><button class="btn danger" id="del">הסר ממעקב</button></div>`;
+ $('#savep',el).onclick=()=>{p.my=+$('#myp',el).value||p.my; toast('המחיר שלך עודכן ל-'+fmt(p.my)); route();};
+ $('#sug',el).onclick=()=>{ const b=$('#sugbox',el); if(!l){b.innerHTML='אין מתחרים במלאי — אתה קובע את המחיר.';b.classList.add('show');return;} let t; if(l.price<p.my){ const beat=l.price-10; t=`<b>שתי אפשרויות:</b> להיות שוב הזול — <b class="num">${fmt(beat)}</b> (₪10 מתחת ל${esc(l.seller)}, פער של <span class="num">${pct(beat,p.my).toFixed(1)}%</span> מהמחיר הנוכחי) · או להישאר תחרותי בלי לשרוף מרווח — <b class="num">${fmt(l.price)}</b> (שווה לזול בשוק). ${offers[1]&&offers[1].src!=='me'?`המוכר הבא אחרי ${esc(l.seller)} הוא ${esc(offers[1].seller)} ב-${fmt(offers[1].price)}.`:''}`; } else { const next=l.price-10; t=`<b>מרווח פנוי:</b> המתחרה הזול ביותר (${esc(l.seller)}) ב-<b class="num">${fmt(l.price)}</b>. אפשר להעלות ל-<b class="num">${fmt(next)}</b> ולהישאר הזול בשוק — <b class="num">+${fmt(next-p.my)}</b> ליחידה.`; } b.innerHTML=t+` <button class="btn sm" style="margin-right:8px" data-apply="${l.price<p.my?l.price-10:l.price-10}">החל מחיר זה</button>`; b.classList.add('show'); $('[data-apply]',b).onclick=e=>{p.my=+e.target.dataset.apply;toast('המחיר שלך עודכן ל-'+fmt(p.my)+' — עדכן גם בחנות');route();}; track('suggest_price'); };
+ $('#crit',el).onclick=()=>{p.critical=!p.critical;toast(p.critical?'סומן כקריטי — ייבדק 4× ביום':'הוסר מקריטיים');route();};
+ $$('[data-r]',el).forEach(b=>b.onclick=()=>{const r=RULES.find(x=>x.id===b.dataset.r);r.on=!r.on;b.classList.toggle('on',r.on);toast((r.on?'הופעל: ':'כובה: ')+r.t);});
+ $$('[data-wrong]',el).forEach(b=>b.onclick=()=>{const o=offers[+b.dataset.wrong];p.offers=p.offers.filter(x=>x!==o);toast(o.seller+' הוסר מההתאמה ונשלח לבדיקה');route();});
+ $('#resolve',el).onclick=()=>{p.resolved=true;ALERTS.forEach(a=>{if(a.pid===p.id)a.read=true});toast('סומן כטופל — ירד מ"דורש טיפול"');location.hash='#/';};
+ $('#snooze',el).onclick=()=>{p.resolved=true;toast('לא נתריע על המוצר הזה 7 ימים');location.hash='#/';};
+ $('#del',el).onclick=()=>{toast('בדמו לא מוחקים 🙂');};
+}
+function alerts(el){ const un=ALERTS.filter(a=>!a.read).length;
+ el.innerHTML=`<div class="top"><div><h1>התראות</h1><div class="sub">${un} לא נקראו · היום נשלחו 4 בוואטסאפ ו-1 סיכום יומי במייל</div></div><div style="display:flex;gap:8px"><button class="btn" id="readall">סמן הכול כנקרא</button><a class="btn" href="#/rules">כללי התראה</a></div></div>
+ <div class="card">${ALERTS.map(a=>`<div class="al ${a.read?'read':''}" data-id="${a.id}"><div class="ic" style="background:${({r:'#FEE2E2',a:'#FEF3C7',g:'#DCFCE7',b:'#DBEAFE'})[a.k]}">${emo(a.k)}</div><div class="t"><b>${esc(a.title)}</b><small>${esc(a.sub)}</small><small> · ${ago(a.ago)} · ${a.ch}</small></div><div class="act"><a class="btn sm" href="#/product/${a.pid}">פתח מוצר</a><button class="btn sm ghost" data-done="${a.id}">טופל</button></div></div>`).join('')}</div>
+ <div class="card" style="margin-top:16px;padding:16px 18px;font-size:13px;color:var(--ink2)"><b>ככה ההתראה נראית בוואטסאפ:</b><div style="background:#EFEAE2;border-radius:12px;padding:12px;margin-top:8px;max-width:420px"><div style="background:#fff;border-radius:10px;padding:10px 12px;border-right:4px solid var(--red);font-size:13px;line-height:1.5">🔴 <b>מתחרה זול ממך</b><br><b>עגלת Bugaboo Fox 5 קומפלט</b> (BL-2210)<br><b>שילב</b> הוריד ל-<b class="num">₪5,290</b> (היה <span class="num">₪5,690</span>) — ירידה של 7%<br>המחיר שלך: <span class="num">₪5,690</span> · פער: <b class="num">₪400</b><br><span style="color:#54656F;font-size:12px">עוד 5 מוכרים · הזול לפניך: מוצצים <span class="num">₪5,590</span></span><div style="border-top:1px solid #EEF2F7;margin-top:8px;padding-top:6px;text-align:center;color:#027EB5;font-weight:600">לצפייה בכל המוכרים ›</div></div></div></div>`;
+ $$('[data-done]',el).forEach(b=>b.onclick=()=>{const a=ALERTS.find(x=>x.id===+b.dataset.done);a.read=true;const p=P.find(x=>x.id===a.pid);if(p)p.resolved=true;toast('סומן כטופל');route();});
+ $('#readall',el).onclick=()=>{ALERTS.forEach(a=>a.read=true);route();}; }
+function rules(el){ el.innerHTML=`<div class="top"><div><h1>כללי התראה</h1><div class="sub">ברירות המחדל מופעלות אוטומטית — רוב הלקוחות לא נוגעים בהן. אפשר לדרוס לכל מוצר בנפרד.</div></div></div>
+ <div class="grid2"><div class="card"><div class="hd"><h2>כללים כלליים</h2></div>${RULES.map(r=>`<div class="rule"><div><b>${esc(r.t)}</b><br><small style="color:var(--muted)">${esc(r.s)}</small></div><button class="sw ${r.on?'on':''}" data-r="${r.id}" aria-label="${esc(r.t)}"></button></div>`).join('')}</div>
+ <div><div class="card"><div class="hd"><h2>ערוצים</h2></div>
+  <div class="rule"><div><b>וואטסאפ</b><br><small style="color:var(--muted)">050-XXX-4821 · מאומת ✓ · 118 / 300 הודעות החודש</small></div><button class="sw on"></button></div>
+  <div class="rule"><div><b>מייל — מיידי</b><br><small style="color:var(--muted)">dana@baby-land.co.il</small></div><button class="sw on"></button></div>
+  <div class="rule"><div><b>סיכום יומי במייל</b><br><small style="color:var(--muted)">כל בוקר ב-08:00</small></div><button class="sw on"></button></div>
+  <div class="rule"><div><b>שקט בשישי-שבת</b><br><small style="color:var(--muted)">התראות יישלחו במוצ"ש</small></div><button class="sw on"></button></div></div>
+ <div class="card" style="margin-top:16px"><div class="hd"><h2>אנטי-רעש</h2></div>
+  <div class="rule"><span>סף שינוי מינימלי</span><span class="num">₪5 / 1%</span></div>
+  <div class="rule"><span>מקסימום התראות למוצר</span><span>1 ל-6 שעות</span></div>
+  <div class="rule"><span>ירידה זמנית של פחות משעה</span><span>מסוננת</span></div></div></div></div>`;
+ $$('.sw',el).forEach(b=>b.onclick=()=>{b.classList.toggle('on');const r=RULES.find(x=>x.id===b.dataset.r);if(r){r.on=b.classList.contains('on');toast((r.on?'הופעל: ':'כובה: ')+r.t)}else toast('עודכן');}); }
+function settings(el){ el.innerHTML=`<div class="top"><div><h1>הגדרות ומסלול</h1><div class="sub">${esc(C.STORE_NAME||'')} · מסלול Pro בניסיון · נותרו 9 ימים</div></div><button class="btn p" data-open="join">שריין את המחיר של Founding Member</button></div>
+ <div class="pl4">
+ ${[['חינמי','₪0','5 מוצרים · 3 מוכרים · מייל יומי',false],['Starter','₪149','100 מוצרים · 20 קריטיים · 30 וואטסאפ',false],['Pro','₪449','400 מוצרים · 60 קריטיים · 300 וואטסאפ · 3 משתמשים',true],['Business','₪1,290','1,500 מוצרים · 200 קריטיים · 1,000 וואטסאפ · 5 משתמשים',false]].map(p=>`<div class="plc ${p[3]?'on':''}"><h4>${p[0]} ${p[3]?'<span class="pill g">המסלול שלך</span>':''}</h4><div class="pr">${p[1]}<small style="display:inline;font-size:12px"> / חודש</small></div><small>${p[2]}</small><button class="btn sm ${p[3]?'':'p'}" data-open="join" style="margin-top:8px">${p[3]?'המשך בניסיון':'בחר'}</button></div>`).join('')}</div>
+ <div class="card settings" style="margin-top:16px"><div class="hd"><h2>חשבון</h2></div>
+  <div class="row"><div>שם החנות<small>${esc(C.STORE_NAME||'')} · baby-land.co.il · Konimbo</small></div><button class="btn sm">ערוך</button></div>
+  <div class="row"><div>משתמשים<small>דנה (בעלים) · עומר (תפעול) · 1 מקום פנוי</small></div><button class="btn sm">הזמן משתמש</button></div>
+  <div class="row"><div>ייבוא / ייצוא<small>ייבוא CSV אחרון: אתמול, 412 מוצרים · 38 דרשו אישור</small></div><div style="display:flex;gap:6px"><button class="btn sm" data-open="csv">ייבוא</button><a class="btn sm" href="#/products">ייצוא</a></div></div>
+  <div class="row"><div>אמצעי תשלום<small>לא נדרש בתקופת הניסיון</small></div><button class="btn sm">הוסף</button></div></div>`; bindOpeners(el); }
+
+// ---------- MODALS ----------
+function bindOpeners(root){ $$('[data-open]',root||document).forEach(b=>b.onclick=e=>{e.preventDefault();open(b.dataset.open);}); }
+function open(kind){ const m=$('#modal'); m.innerHTML=({add:addHTML,csv:csvHTML,join:joinHTML})[kind](); $('#ov').classList.add('show'); (({add:bindAdd,csv:bindCsv,join:bindJoin})[kind])(m); track('modal_'+kind); }
+function close(){ $('#ov').classList.remove('show'); }
+$('#ov').addEventListener('click',e=>{ if(e.target.id==='ov') close(); });
+addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+
+const RESULTS=[{n:'Philips Avent SCD923/26 מוניטור וידאו לתינוק 5" Premium',g:'8710103956389',s:'11 מוכרים בישראל · KSP, Bug, שילב, מוצצים, בייבי סטאר, סופר-פארם ועוד',p:'₪849 – ₪1,049',l:'טווח מחירים היום · הזול: KSP'},{n:'Philips Avent SCD921 מוניטור וידאו 3.5"',g:'8710103956273',s:'7 מוכרים · דגם קודם',p:'₪599 – ₪749',l:'7 מוכרים'},{n:'Philips Avent SCD923 — Connected (Wi-Fi)',g:'8710103956457',s:'4 מוכרים',p:'₪1,190 – ₪1,290',l:'4 מוכרים'}];
+function addHTML(){ return `<div class="mh"><h2>הוספת מוצר למעקב</h2><div class="steps"><span class="on">1. איתור</span><span>2. אישור מוכרים</span><span>3. כללי התראה</span></div></div>
+ <div class="mb"><div class="ways"><button class="way on" data-w="s"><b>🔍 חיפוש בגוגל שופינג ישראל</b><small>שם מוצר, מק"ט יצרן או ברקוד</small></button><button class="way" data-w="u"><b>🔗 הדבקת קישור</b><small>עמוד מוצר בכל אתר מתחרה</small></button><button class="way" data-w="c"><b>📄 ייבוא CSV</b><small>עד 1,500 מוצרים בבת אחת</small></button></div>
+ <div id="wbody"></div></div>
+ <div class="mf"><span style="font-size:12.5px;color:var(--muted)">נותרו 128 מקומות במסלול Pro · הבדיקה הראשונה תרוץ מיד אחרי ההוספה</span><div style="display:flex;gap:8px"><button class="btn" id="cancel">ביטול</button><button class="btn p" id="next" disabled>המשך לאישור מוכרים ›</button></div></div>`; }
+function bindAdd(m){ let way='s', picked=-1, step=1;
+ const body=$('#wbody',m), next=$('#next',m);
+ function render(){ if(step===2){ body.innerHTML=`<div style="font-size:13px;color:var(--ink2);margin-bottom:8px">מצאנו 11 מוכרים ל-<b>${esc(RESULTS[picked].n)}</b>. הסר את מי שאינו המוצר הזהה:</div><div class="res">${['KSP ₪849','Bug ₪879','שילב ₪899','מוצצים ₪929','בייבי סטאר ₪949 (קישור ישיר)','סופר-פארם ₪949','עולם התינוק ₪990','זאפ מרקט ₪999','Baby-Store.co.il ₪1,049','טויס אר אס ₪1,049 (אזל)','Amazon ₪1,090 (משלוח ₪120)'].map((s,i)=>`<div class="ri on"><span class="chk on"></span><div class="tt"><b>${s}</b></div><button class="btn sm ghost">לא המוצר שלי</button></div>`).join('')}</div>`; $$('.ri .btn',body).forEach(b=>b.onclick=()=>{b.closest('.ri').remove();toast('הוסר');}); next.textContent='המשך לכללי התראה ›'; next.disabled=false; $('.steps',m).innerHTML='<span>1. איתור</span><span class="on">2. אישור מוכרים</span><span>3. כללי התראה</span>'; return; }
+  if(step===3){ body.innerHTML=`<div style="font-size:13px;color:var(--ink2);margin-bottom:10px">ברירות המחדל שלך חלות אוטומטית. רוצה משהו מיוחד למוצר הזה?</div>${RULES.slice(0,5).map(r=>`<div class="rule"><span>${esc(r.t)}</span><button class="sw ${r.on?'on':''}"></button></div>`).join('')}<div class="setrow"><span>⭐ מוצר קריטי (בדיקה 4× ביום)</span><button class="sw"></button></div>`; $$('.sw',body).forEach(b=>b.onclick=()=>b.classList.toggle('on')); next.textContent='✓ התחל לעקוב'; $('.steps',m).innerHTML='<span>1. איתור</span><span>2. אישור מוכרים</span><span class="on">3. כללי התראה</span>'; return; }
+  if(way==='s'){ body.innerHTML=`<div style="display:flex;gap:8px;margin-bottom:12px"><input id="sq" placeholder="לדוגמה: Philips Avent SCD923 מוניטור וידאו" value="Philips Avent SCD923 מוניטור וידאו"><button class="btn p" id="go">חפש</button></div><div id="sres"></div>`; const sres=$('#sres',body); const show=()=>{ sres.innerHTML=`<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">נמצאו 3 התאמות בגוגל שופינג ישראל · בחר את המוצר <b>הזהה</b> לשלך</div><div class="res">${RESULTS.map((r,i)=>`<div class="ri ${picked===i?'on':''}" data-i="${i}"><span class="chk ${picked===i?'on':''}"></span><div class="im">📟</div><div class="tt"><b>${esc(r.n)}</b><small>GTIN ${r.g} · ${r.s}</small></div><div class="pr"><b class="num">${r.p}</b><small>${r.l}</small></div></div>`).join('')}</div><div class="setrow"><span>המחיר שלי:</span><input type="number" value="899"><span>מק"ט פנימי:</span><input value="BL-0742"></div>`; $$('.ri',sres).forEach(r=>r.onclick=()=>{picked=+r.dataset.i;next.disabled=false;show();}); }; $('#go',body).onclick=()=>{ sres.innerHTML='<div class="empty">מחפש בגוגל שופינג ישראל…</div>'; setTimeout(show,600); }; $('#go',body).click(); }
+  else if(way==='u'){ body.innerHTML=`<label class="f">כתובת עמוד המוצר אצל המתחרה<input id="url" placeholder="https://www.baby-store.co.il/product/..." value="https://www.baby-store.co.il/product/philips-avent-scd923"></label><div style="margin-top:12px" id="ures"></div>`; setTimeout(()=>{ $('#ures',body).innerHTML=`<div class="res"><div class="ri on"><span class="chk on"></span><div class="im">📟</div><div class="tt"><b>Philips Avent SCD923/26 — Baby-Store.co.il</b><small>נקרא מהעמוד (schema.org): מחיר ₪1,049 · במלאי · GTIN 8710103956389 → נמצא גם בגוגל שופינג (11 מוכרים) ✓</small></div><div class="pr"><b class="num">₪1,049</b><small>נבדק הרגע</small></div></div></div><div class="setrow"><span>המחיר שלי:</span><input type="number" value="899"></div>`; picked=0; next.disabled=false; },700); }
+  else { body.innerHTML=csvBody(); bindCsvBody(body,()=>{picked=0;next.disabled=false;}); } }
+ $$('.way',m).forEach(b=>b.onclick=()=>{way=b.dataset.w;$$('.way',m).forEach(x=>x.classList.toggle('on',x===b));picked=-1;next.disabled=true;render();});
+ next.onclick=()=>{ if(step===1&&way==='c'){close();toast('412 מוצרים נטענו · 38 דורשים אישור — נשלח לך מייל כשנסיים');return;} if(step<3){step++;render();return;} close(); toast('המוצר נוסף! הבדיקה הראשונה רצה עכשיו — תוצאות תוך דקות'); track('demo_product_added'); };
+ $('#cancel',m).onclick=close; render(); }
+function csvBody(){ return `<div style="border:2px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--ink2)"><div style="font-size:30px">📄</div><b>גרור לכאן קובץ CSV או Excel</b><div style="font-size:12.5px;color:var(--muted);margin:6px 0 10px">עמודות: שם · מק"ט · GTIN/ברקוד · המחיר שלי · קישור (אופציונלי) · עד 1,500 שורות</div><button class="btn" id="fake">בחר קובץ (דמו)</button> <a class="btn ghost" href="data:text/csv;charset=utf-8,%EF%BB%BFname,sku,gtin,my_price,url%0A" download="radar-template.csv">הורד תבנית</a></div><div id="cres" style="margin-top:12px"></div>`; }
+function bindCsvBody(root,onok){ $('#fake',root).onclick=()=>{ const c=$('#cres',root); c.innerHTML='<div class="empty">קורא את הקובץ ומחפש בגוגל שופינג…</div>'; setTimeout(()=>{ c.innerHTML=`<div class="card" style="box-shadow:none;border:1px solid var(--line)"><div class="hd"><h2>catalog-august.csv · 450 שורות</h2></div><div style="padding:14px 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center"><div><b class="num" style="font-size:22px;color:var(--green)">412</b><br><small>נמצאו בגוגל שופינג</small></div><div><b class="num" style="font-size:22px;color:var(--amber)">38</b><br><small>דורשים אישור ידני</small></div><div><b class="num" style="font-size:22px;color:var(--red)">0</b><br><small>שגיאות בקובץ</small></div></div></div>`; onok&&onok(); },900); }; }
+function csvHTML(){ return `<div class="mh"><h2>ייבוא CSV</h2></div><div class="mb">${csvBody()}</div><div class="mf"><span></span><div style="display:flex;gap:8px"><button class="btn" id="cancel">סגור</button><button class="btn p" id="next" disabled>התחל מעקב על 412 מוצרים</button></div></div>`; }
+function bindCsv(m){ bindCsvBody(m,()=>{$('#next',m).disabled=false;}); $('#cancel',m).onclick=close; $('#next',m).onclick=()=>{close();toast('412 מוצרים נוספו · הבדיקה הראשונה רצה ברקע');}; }
+
+function joinHTML(){ return `<div class="mh"><h2>רוצה את Radar על החנות שלך?</h2></div><div class="mb" style="padding-top:14px">
+ <p style="color:var(--ink2);font-size:14px;margin-bottom:14px">אנחנו פותחים ל-50 חנויות ראשונות: <b>14 יום ניסיון חינם</b> במסלול Pro, בלי כרטיס אשראי, ו-<b>50% הנחה ל-3 חודשים</b>. השאירו פרטים ונחזור אליכם.</p>
+ <form id="jf" novalidate><div class="f2"><label class="f">מייל *<input name="email" type="email" required placeholder="you@store.co.il" autocomplete="email"></label><label class="f">כתובת החנות<input name="store_url" placeholder="www.my-store.co.il"></label></div>
+ <div class="f2" style="margin-top:10px"><label class="f">פלטפורמה<select name="platform"><option value="">בחר…</option><option>Wix</option><option>Konimbo</option><option>Shopify</option><option>WooCommerce</option><option>Magento</option><option>אחר</option></select></label><label class="f">כמה מוצרים בקטלוג?<select name="catalog_size"><option value="">בחר…</option><option>עד 50</option><option>50–200</option><option>200–500</option><option>500–1,500</option><option>1,500+</option></select></label></div>
+ <label class="f" style="margin-top:10px">אחרי אילו מתחרים תרצה לעקוב? (עד 3)<textarea name="competitors" rows="2" placeholder="למשל: KSP, שילב, babystore.co.il"></textarea></label>
+ <div style="margin-top:10px;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:5px">איזה מסלול מתאים לך?</div><div class="plans"><label><input type="radio" name="plan" value="free">חינמי</label><label><input type="radio" name="plan" value="starter">Starter</label><label><input type="radio" name="plan" value="pro" checked>Pro</label><label><input type="radio" name="plan" value="business">Business</label></div>
+ <div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"><input name="website" tabindex="-1" autocomplete="off"></div>
+ <button class="btn p" type="submit" style="width:100%;margin-top:14px" id="jsub">שריינו לי מקום ברשימה</button><p class="msg" id="jmsg" role="status"></p>
+ <p style="font-size:12px;color:var(--muted)">בלי ספאם. מייל אחד כשנפתח. ${C.LANDING_URL?`<a href="${esc(C.LANDING_URL)}" target="_blank" rel="noopener" style="color:var(--blue)">לדף המלא עם המחירים ›</a>`:''}</p></form>
+ <div class="done" id="jdone" style="display:none"><div style="font-size:40px">🎉</div><h3>אתם ברשימה!</h3><p style="color:var(--ink2)">נחזור אליכם ברגע שנפתח. בינתיים — תמשיכו להסתובב בדמו.</p><button class="btn" style="margin-top:12px" id="jclose">חזרה לדמו</button></div></div>`; }
+function bindJoin(m){ const f=$('#jf',m), msg=$('#jmsg',m), btn=$('#jsub',m);
+ f.onsubmit=e=>{ e.preventDefault(); msg.className='msg'; msg.textContent=''; const d={}; new FormData(f).forEach((v,k)=>d[k]=String(v).trim());
+  const ok=()=>{ f.style.display='none'; $('#jdone',m).style.display='block'; $('#jclose',m).onclick=close; track('waitlist_submit',{plan:d.plan,source:'demo'}); };
+  if(d.website){ok();return;} if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)){msg.className='msg err';msg.textContent='נראה שהמייל לא תקין — אפשר לבדוק שוב?';return;}
+  delete d.website; d.source='demo'; d.page=location.href; d.referrer=document.referrer; d.ts=new Date().toISOString(); d.utm=location.search.slice(1); d.entry_plan='';
+  btn.disabled=true; btn.textContent='שולח…';
+  const fail=()=>{btn.disabled=false;btn.textContent='שריינו לי מקום ברשימה';msg.className='msg err';msg.textContent='משהו השתבש. נסו שוב או כתבו לנו במייל.';};
+  if(!C.WAITLIST_ENDPOINT){console.info('[Radar demo] waitlist payload:',d);setTimeout(ok,500);return;}
+  fetch(C.WAITLIST_ENDPOINT,{method:'POST',mode:'cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(r=>{if(r.ok||r.type==='opaque')ok();else throw 0;}).catch(()=>fetch(C.WAITLIST_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(ok).catch(fail)); }; }
+
+bindOpeners(document);
+route();
+})();
+</script>
+</body>
+</html>

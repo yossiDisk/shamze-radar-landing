@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shamze Radar — התראות מחירי מתחרים לחנויות ישראליות</title>
+<meta name="description" content="Radar עוקב אחרי מחירי המתחרים שלך בכל המוכרים בישראל ומתריע בוואטסאפ ובמייל כשמישהו מוריד מחיר, כשהשוק עולה ואתה נשאר מאחור, וכשמתחרה אזל מהמלאי. בעברית, בשקלים, מ-₪149.">
+<link rel="canonical" href="https://yossidisk.github.io/shamze-radar-landing/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="Shamze Radar — המחירים בשוק זזים כל יום. המחיר שלך — לא.">
+<meta property="og:description" content="התראות מחירי מתחרים לחנויות איקומרס ישראליות. וואטסאפ + מייל, בעברית, בשקלים. 14 יום ניסיון חינם.">
+<meta property="og:url" content="https://yossidisk.github.io/shamze-radar-landing/">
+<meta property="og:image" content="https://yossidisk.github.io/shamze-radar-landing/assets/dashboard.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B1B33">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234CAF50'/%3E%3Ctext x='32' y='44' font-family='Arial,Helvetica,sans-serif' font-size='36' font-weight='800' fill='%23fff' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+<!-- ====== הגדרות — לערוך לפני העלייה ====== -->
+<script>
+  window.RADAR_CONFIG = {
+    // כתובת שאליה יישלח טופס רשימת ההמתנה (POST JSON). אפשרויות:
+    //  1) Google Apps Script (ראה waitlist-apps-script.gs בחבילה) — כתובת מסוג https://script.google.com/macros/s/.../exec
+    //  2) Formspree / Basin / Getform — הכתובת שהם נותנים
+    //  3) ה-API שלך ב-AWS (Lambda + API Gateway)
+    // ריק = מצב הדגמה: לא נשלח לשום מקום, אבל ה-UI מתנהג כאילו נשלח.
+    WAITLIST_ENDPOINT: "https://script.google.com/macros/s/AKfycbzwGtRmjgG0yO84pxU35tP-XO28bgd566hSxdwR5rKDzIo9JQzjVvfiT3Xx-jddAuqFfg/exec",
+    // Google Analytics 4 (אופציונלי) — למשל "G-XXXXXXXXXX". ריק = לא נטען.
+    GA4_ID: "",
+    // מספר וואטסאפ ליצירת קשר (בפורמט בינלאומי, בלי +). ריק = הקישור מוסתר.
+    WHATSAPP_NUMBER: "",
+    CONTACT_EMAIL: "yosidisk02@gmail.com"
+  };
+</script>
+
+<style>
+:root{
+  --navy:#0B1B33;--navy2:#132A4F;--ink:#0F172A;--ink2:#334155;--muted:#64748B;--line:#E2E8F0;--bg:#F5F7FB;
+  --green:#16A34A;--green2:#DCFCE7;--brand:#4CAF50;--brand-d:#3d8b40;--red:#DC2626;--red2:#FEE2E2;--amber:#D97706;--amber2:#FEF3C7;--blue:#2563EB;--blue2:#DBEAFE;
+  --r:16px;--sh:0 1px 2px rgba(15,23,42,.06),0 12px 32px -16px rgba(15,23,42,.25);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+html,body{overflow-x:clip}
+body{font-family:'Heebo',system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#fff;direction:rtl;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1120px,calc(100% - 40px));margin:0 auto}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:12px;font-weight:700;font-size:15px;border:1.5px solid transparent;cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap}
+.btn.p{background:var(--brand);color:#fff}.btn.p:hover{background:var(--brand-d)}
+.btn.s{background:#fff;color:var(--ink);border-color:var(--line)}.btn.s:hover{border-color:var(--ink2)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #86efac;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid transparent}
+header.sc{border-color:var(--line)}
+.hd{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--brand),#22c55e);display:grid;place-items:center;font-weight:800;color:#fff;font-size:19px;flex:none}
+.logo b{display:block;font-size:16px;line-height:1.1}.logo small{font-size:11.5px;color:var(--muted)}
+nav.main{display:flex;align-items:center;gap:26px}
+nav.main a{font-weight:600;color:var(--ink2);font-size:14.5px}
+nav.main a:hover{color:var(--ink)}
+.burger{display:none;background:none;border:0;font-size:26px;cursor:pointer;color:var(--ink)}
+.mnav{display:none;flex-direction:column;gap:14px;padding:14px 0 18px;border-top:1px solid var(--line)}
+.mnav.open{display:flex}
+.mnav a{font-weight:600;color:var(--ink2)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center;padding:52px 0 40px}
+.eyebrow{display:inline-block;background:var(--green2);color:var(--green);font-weight:800;font-size:12.5px;padding:5px 12px;border-radius:999px;margin-bottom:16px}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.15;font-weight:800;letter-spacing:-.4px}
+h1 em{font-style:normal;color:var(--brand)}
+.lead{font-size:18px;color:var(--ink2);line-height:1.6;margin:18px 0 22px;max-width:540px}
+.lead b{color:var(--ink)}
+.miniform{display:flex;gap:8px;max-width:540px}
+.miniform input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:13px 16px;font:inherit;font-size:15px;background:#fff}
+.miniform input:hover{border-color:#CBD5E1}
+.tiny{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.7}
+.shot{position:relative}
+.shot .dash{width:100%;border-radius:14px;box-shadow:0 30px 60px -20px rgba(15,23,42,.35);border:1px solid var(--line)}
+.shot .wa{position:absolute;left:-30px;bottom:-40px;width:28%;max-width:150px;border-radius:26px;box-shadow:0 30px 50px -20px rgba(0,0,0,.5)}
+.logos{display:flex;gap:10px 22px;align-items:center;justify-content:center;padding:26px 0 44px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.logos b{color:var(--ink2);font-weight:700;font-size:15px}
+
+section{padding:64px 0}
+section.alt{background:var(--bg)}
+h2{font-size:clamp(26px,3.2vw,34px);font-weight:800;text-align:center;margin-bottom:10px;line-height:1.2}
+.sub2{text-align:center;color:var(--muted);font-size:16.5px;margin-bottom:36px;max-width:720px;margin-inline:auto}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:#fff;border-radius:var(--r);padding:26px 24px;border:1px solid var(--line)}
+.card .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;margin-bottom:14px;background:var(--bg)}
+.card b.t{display:block;font-size:17.5px;margin-bottom:6px;line-height:1.3}
+.card p{color:var(--ink2);font-size:14.5px;line-height:1.6}
+.card.pain{background:#fff}
+.card.pain.hot{border-color:#FCA5A5;background:#FFF7F7}
+.card.pain.hot .ic{background:var(--red2)}
+.card.pain.money{border-color:#FCD34D;background:#FFFBEB}
+.card.pain.money .ic{background:var(--amber2)}
+
+/* how */
+.step{display:flex;gap:16px;align-items:flex-start}
+.step .n{width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;display:grid;place-items:center;flex:none;font-size:16px}
+.step b{display:block;font-size:17px;margin-bottom:4px}
+.step p{color:var(--ink2);font-size:14.5px;line-height:1.6}
+
+/* features with screenshot */
+.feat{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center}
+.feat img{border-radius:14px;border:1px solid var(--line);box-shadow:var(--sh)}
+.feat ul{list-style:none;display:grid;gap:14px}
+.feat li{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--ink2);line-height:1.5}
+.feat li b{color:var(--ink)}
+.feat li:before{content:"✓";flex:none;width:24px;height:24px;border-radius:50%;background:var(--green2);color:var(--green);font-weight:800;display:grid;place-items:center;font-size:13px;margin-top:1px}
+
+/* pricing */
+.pl{border:1.5px solid var(--line);border-radius:18px;padding:24px 20px;display:flex;flex-direction:column;position:relative;background:#fff}
+.pl.hot{border-color:var(--brand);box-shadow:0 20px 40px -20px rgba(22,163,74,.35)}
+.pl .tag{position:absolute;top:-12px;right:20px;background:var(--brand);color:#fff;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px}
+.pl h3{font-size:18px;font-weight:800}
+.pl .pr{font-size:34px;font-weight:800;margin:8px 0 2px;line-height:1.1}.pl .pr small{font-size:13px;color:var(--muted);font-weight:500}
+.pl .yr{font-size:12.5px;color:var(--muted);margin-bottom:14px;min-height:18px}
+.pl ul{list-style:none;font-size:13.5px;line-height:1.95;color:var(--ink2);flex:1}
+.pl ul li:before{content:"✓ ";color:var(--green);font-weight:800}
+.pl .btn{margin-top:16px;width:100%}
+.note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:16px}
+
+/* faq */
+.faq{max-width:760px;margin:0 auto}
+details{border-bottom:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;list-style:none;font-size:16px;font-weight:700;padding:12px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:22px;color:var(--muted);font-weight:400;transition:.2s}
+details[open] summary:after{transform:rotate(45deg)}
+details p{color:var(--ink2);font-size:14.5px;line-height:1.65;padding:0 0 14px}
+
+/* waitlist form */
+.wl{background:var(--navy);color:#fff;border-radius:24px;padding:48px;display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:start}
+.wl h2{text-align:right;color:#fff;font-size:30px}
+.wl .lead{color:#CBD5E1;font-size:16px}
+.wl ul{list-style:none;display:grid;gap:10px;color:#E2E8F0;font-size:14.5px}
+.wl ul li:before{content:"✓ ";color:#4ade80;font-weight:800}
+form.full{background:#fff;color:var(--ink);border-radius:18px;padding:22px}
+.f{display:grid;gap:6px;margin-bottom:12px}
+.f label{font-size:13px;font-weight:700;color:var(--ink2)}
+.f input,.f select,.f textarea{border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:14.5px;width:100%;background:#fff}
+.f textarea{min-height:70px;resize:vertical}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.plans label{position:relative;overflow:hidden;border:1.5px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center;font-size:12.5px;font-weight:700;cursor:pointer;display:block}
+.plans input{position:absolute;opacity:0;width:1px;height:1px;left:0;top:0;pointer-events:none}
+.plans input:checked + span{color:var(--green)}
+.plans label:has(input:checked){border-color:var(--brand);background:#F0FDF4}
+.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none}
+.msg{margin-top:10px;font-size:13.5px;min-height:20px}
+.msg.err{color:var(--red)}.msg.ok{color:var(--green);font-weight:700}
+.done{display:none;text-align:center;padding:30px 10px}
+.done h3{font-size:22px;margin:10px 0 6px}
+.done p{color:var(--ink2)}
+form.full.sent .fields{display:none}form.full.sent .done{display:block}
+
+footer{padding:28px 0;color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--line);line-height:1.8}
+footer a{color:var(--ink2)}
+
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr;gap:34px;padding-top:34px}
+  .shot{margin:0 20px 40px 0}
+  .grid4{grid-template-columns:1fr 1fr}
+  .grid3{grid-template-columns:1fr}
+  .feat{grid-template-columns:1fr}
+  .wl{grid-template-columns:1fr;padding:30px 22px}
+  nav.main{display:none}.burger{display:block}
+}
+@media (max-width:600px){
+  .grid4{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .miniform{flex-direction:column}
+  .f2{grid-template-columns:1fr}
+  .plans{grid-template-columns:1fr 1fr}
+  .shot .wa{left:-8px;bottom:-30px}
+  section{padding:48px 0}
+  .logos{gap:8px 16px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header id="hdr">
+ <div class="wrap">
+  <div class="hd">
+   <a href="#top" class="logo" aria-label="Shamze Radar — דף הבית"><div class="mark" aria-hidden="true">R</div><div><b>Shamze Radar</b><small>מבית "שם זה זול יותר"</small></div></a>
+   <nav class="main" aria-label="ניווט ראשי">
+    <a href="#pain">מכיר את זה?</a><a href="#how">איך זה עובד</a><a href="#pricing">מחירים</a><a href="#faq">שאלות</a><a href="demo/" data-track="demo_click">🎯 דמו חי</a>
+    <a class="btn p" href="#join" data-track="nav_cta">אני רוצה להצטרף</a>
+   </nav>
+   <button class="burger" aria-label="תפריט" aria-expanded="false" aria-controls="mnav" onclick="toggleMenu()">☰</button>
+  </div>
+  <nav class="mnav" id="mnav" aria-label="ניווט למובייל">
+   <a href="#pain" onclick="toggleMenu()">מכיר את זה?</a><a href="#how" onclick="toggleMenu()">איך זה עובד</a><a href="#pricing" onclick="toggleMenu()">מחירים</a><a href="#faq" onclick="toggleMenu()">שאלות</a><a class="btn p" href="#join" onclick="toggleMenu()">אני רוצה להצטרף</a>
+  </nav>
+ </div>
+</header>
+
+<main id="top">
+<div class="wrap">
+ <div class="hero">
+  <div>
+   <span class="eyebrow">בקרוב · נפתח ל-50 חנויות ראשונות</span>
+   <h1>המחירים בשוק זזים כל יום.<br><em>המחיר שלך — לא.</em></h1>
+   <p class="lead">Radar עוקב אחרי המתחרים שלך בכל המוכרים בישראל ומצלצל לך בוואטסאפ כשמישהו הוריד מחיר, <b>כשכל השוק כבר עלה ואתה עדיין במחיר הישן</b>, וכשמתחרה אזל מהמלאי. אתה רק מחליט מה לעשות עם זה.</p>
+   <form class="miniform" id="miniform" novalidate>
+    <label class="sr" for="mini-email">המייל שלך</label>
+    <input id="mini-email" type="email" name="email" placeholder="המייל שלך" autocomplete="email" required>
+    <button class="btn p" type="submit">אני רוצה להצטרף</button>
+   </form>
+   <p class="tiny">✓ 14 יום ניסיון חינם למצטרפים הראשונים &nbsp;·&nbsp; ✓ 50% הנחה ל-3 חודשים &nbsp;·&nbsp; ✓ בלי כרטיס אשראי &nbsp;·&nbsp; <a href="demo/" data-track="demo_click" style="color:var(--green);font-weight:700">🎯 נסו את הדמו החי בלי הרשמה ›</a></p>
+  </div>
+  <div class="shot">
+   <img class="dash" src="assets/dashboard.png" width="1600" height="956" alt="דשבורד Radar: רשימת מוצרים עם המחיר שלי, הזול בשוק, הפער וסטטוס לכל מוצר" fetchpriority="high">
+   <img class="wa" src="assets/whatsapp.png" width="500" height="1018" alt="התראת וואטסאפ: מתחרה זול ממך" loading="lazy">
+  </div>
+ </div>
+ <div class="logos" aria-label="דוגמאות למוכרים שנעקבים"><span>עוקבים אחרי המחירים אצל:</span><b>KSP</b><b>Bug</b><b>שילב</b><b>סופר-פארם</b><b>שופרסל</b><b>זאפ</b><b>Ivory</b><b>לאסט פרייס</b><b>+ כל חנות שיש לה קישור</b></div>
+</div>
+
+<section class="alt" id="pain">
+ <div class="wrap">
+  <h2>מכיר את זה?</h2>
+  <p class="sub2">ארבע סיטואציות שכל בעל חנות מכיר — ושתיים מהן עולות כסף בלי שמרגישים</p>
+  <div class="grid4">
+   <div class="card pain hot"><div class="ic">📉</div><b class="t">המתחרה הוריד — ואתה גילית אחרי שבועיים</b><p>המוצר הכי נמכר שלך פתאום "לא זז". מסתבר שמישהו הוריד 7% לפני שבועיים. שבועיים של לקוחות שהלכו למישהו אחר.</p></div>
+   <div class="card pain money"><div class="ic">💰</div><b class="t">השוק עלה — ואתה עדיין במחיר של החורף</b><p>הספק התייקר, כולם כבר ב-₪1,290, ואתה תקוע על ₪1,190 כי פשוט לא ראית. זה לא "זול", זה מרווח שנשאר על השולחן.</p></div>
+   <div class="card pain"><div class="ic">☕</div><b class="t">"אני בודק ידנית" = 8 טאבים וקפה שהתקרר</b><p>פותחים, מעתיקים לאקסל, ועד שסיימת — המחיר כבר השתנה. על 300 מק"טים זה לא שיטה, זה עונש.</p></div>
+   <div class="card pain"><div class="ic">🌍</div><b class="t">הכלים הקיימים? אנגלית, דולרים, בלי וואטסאפ</b><p>$99–$799 לחודש, לא מכירים את KSP או שילב, ואף אחד לא עונה לך בעברית. בנינו את Radar בדיוק בגלל זה.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="how">
+ <div class="wrap">
+  <h2>איך זה עובד</h2>
+  <p class="sub2">שלושה צעדים. פחות מ-10 דקות. אחר כך Radar עובד ואתה לא.</p>
+  <div class="grid3">
+   <div class="card step"><div class="n">1</div><div><b>מוסיפים את המוצרים</b><p>מחפשים בשם או בברקוד, מדביקים קישור למוצר אצל מתחרה, או מעלים CSV של כל הקטלוג עם המחיר שלך. Radar מוצא לבד את כל המוכרים.</p></div></div>
+   <div class="card step"><div class="n">2</div><div><b>אומרים ל-Radar מה מעניין אותך</b><p>"מתחרה זול ממני", "ירידה מעל 5%", "השוק עלה ואני נשארתי מאחור", "מוכר חדש", "אזל מהמלאי". מסמנים מוצרים קריטיים שנבדקים 4 פעמים ביום.</p></div></div>
+   <div class="card step"><div class="n">3</div><div><b>מקבלים התראה — ומחליטים</b><p>וואטסאפ מיידי על מה שדחוף, סיכום קצר במייל כל בוקר על השאר, ודשבורד עם היסטוריה לכל מוצר. לעדכן מחיר בחנות לוקח דקה. לדעת שצריך — זה מה שהיה חסר.</p></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="alt" id="features">
+ <div class="wrap">
+  <h2>לא עוד "מי הכי זול" — אלא "מה כדאי לי לעשות עכשיו"</h2>
+  <p class="sub2">כל מוצר מקבל דף משלו: מי מוכר, בכמה, מה השתנה ומתי</p>
+  <div class="feat">
+   <ul>
+    <li><span><b>המחיר שלך מול כל השוק, בשורה אחת.</b> הזול, הממוצע, הפער בשקלים ובאחוזים — וצבע אדום רק כשבאמת צריך.</span></li>
+    <li><span><b>התראת "מרווח פנוי".</b> כשהשוק עולה ואתה נשאר למטה, Radar אומר לך כמה השארת על השולחן — ולא רק כשמישהו זול ממך.</span></li>
+    <li><span><b>היסטוריה וגרפים.</b> מי התחיל מלחמת מחירים, מי עוקב אחרי מי, ומה קורה כל חמישי בערב.</span></li>
+    <li><span><b>מוכר חדש / אזל מהמלאי.</b> מתחרה שנגמר לו המלאי זו הזדמנות של כמה ימים. Radar לא נותן לה לעבור בשקט.</span></li>
+    <li><span><b>בלי רעש.</b> סף מינימלי לשינוי, לא יותר מהתראה אחת למוצר בכמה שעות, ומצב שקט בשבת.</span></li>
+   </ul>
+   <img src="assets/product.png" width="1600" height="1111" alt="דף מוצר ב-Radar: גרף היסטוריית מחירים 90 יום, טבלת כל המוכרים וכללי התראה" loading="lazy">
+  </div>
+ </div>
+</section>
+
+<section id="pricing">
+ <div class="wrap">
+  <h2>מחירים בשקלים. עם חשבונית. בלי הפתעות.</h2>
+  <p class="sub2">14 יום ניסיון חינם · מצטרפים ראשונים: 50% הנחה ל-3 חודשים והמחיר ננעל לשנה</p>
+  <div class="grid4">
+   <div class="pl"><h3>חינמי</h3><div class="pr">₪0</div><div class="yr">לתמיד. באמת.</div><ul><li>5 מוצרים במעקב</li><li>עד 3 מוכרים למוצר</li><li>בדיקה פעם ביום</li><li>סיכום יומי במייל</li><li>היסטוריה 30 יום</li></ul><a class="btn s" href="#join" data-plan="free" data-track="plan_click">אני רוצה להצטרף</a></div>
+   <div class="pl"><h3>Starter</h3><div class="pr">₪149<small> / חודש</small></div><div class="yr">₪119 בתשלום שנתי · לפני מע"מ</div><ul><li>100 מוצרים במעקב</li><li>20 מוצרים קריטיים (×2 ביום)</li><li>עד 5 מוכרים למוצר</li><li>מייל מיידי + 30 וואטסאפ</li><li>ייבוא CSV · היסטוריה 6 חודשים</li><li>10 מוצרים במעקב לפי קישור</li></ul><a class="btn s" href="#join" data-plan="starter" data-track="plan_click">אני רוצה להצטרף</a></div>
+   <div class="pl hot"><span class="tag">הכי פופולרי</span><h3>Pro</h3><div class="pr">₪449<small> / חודש</small></div><div class="yr">₪359 בתשלום שנתי · לפני מע"מ</div><ul><li>400 מוצרים במעקב</li><li>60 מוצרים קריטיים (×4 ביום)</li><li>עד 10 מוכרים למוצר</li><li>מייל מיידי + 300 וואטסאפ</li><li>3 משתמשים · היסטוריה 12 חודשים</li><li>50 מוצרים במעקב לפי קישור</li></ul><a class="btn p" href="#join" data-plan="pro" data-track="plan_click">אני רוצה להצטרף</a></div>
+   <div class="pl"><h3>Business</h3><div class="pr">₪1,290<small> / חודש</small></div><div class="yr">₪1,032 בתשלום שנתי · לפני מע"מ</div><ul><li>1,500 מוצרים במעקב</li><li>200 מוצרים קריטיים (×4 ביום)</li><li>מוכרים ללא הגבלה</li><li>מייל + 1,000 וואטסאפ</li><li>5 משתמשים · היסטוריה 24 חודשים</li><li>300 מוצרים במעקב לפי קישור</li></ul><a class="btn s" href="#join" data-plan="business" data-track="plan_click">אני רוצה להצטרף</a></div>
+  </div>
+  <p class="note">צריך יותר מ-1,500 מוצרים, API או SLA? <b>Enterprise</b> — <a href="#join" style="text-decoration:underline">דברו איתנו</a>.</p>
+ </div>
+</section>
+
+<section class="alt" id="faq">
+ <div class="wrap faq">
+  <h2>שאלות ששואלים אותנו</h2>
+  <p class="sub2"></p>
+  <details><summary>מאיפה המחירים מגיעים?</summary><p>מ-Google Shopping ישראל (כל מוכר שמפרסם שם פיד מוצרים — הרשתות הגדולות ורוב החנויות הבינוניות) וממעקב ישיר אחרי קישורים שאתה מדביק. ליד כל מחיר כתוב מתי הוא נבדק ומאיזה מקור. לא ממציאים כלום.</p></details>
+  <details><summary>המתחרה שלי הוא חנות קטנה שלא בגוגל שופינג. מה עושים?</summary><p>מדביקים קישור לעמוד המוצר אצלו. רוב חנויות Wix / Shopify / WooCommerce / Konimbo נתמכות. אם אתר לא נקרא — נגיד לך בכנות, ולא נציג מחיר מומצא.</p></details>
+  <details><summary>כמה מהר אדע על שינוי?</summary><p>מוצרים רגילים נבדקים פעם ביום. מוצרים שסימנת כ"קריטיים" — עד 4 פעמים ביום, וההתראה בוואטסאפ יוצאת מיד עם הזיהוי.</p></details>
+  <details><summary>וגם כשהשוק עולה, לא רק כשמישהו מוריד?</summary><p>כן, וזה אחד הדברים שהכי חשוב לנו. כשהמחיר הנמוך בשוק עולה מעל המחיר שלך, תקבל התראת "מרווח פנוי" עם המספר: כמה אתה יכול להעלות ועדיין להישאר הזול. זה כסף שרוב החנויות פשוט משאירות על השולחן.</p></details>
+  <details><summary>מה הקשר לתוסף "שם זה זול יותר"?</summary><p>אותו צוות, אותה מומחיות בשוק הישראלי. Radar הוא מוצר נפרד לעסקים ולא משתמש בשום מידע על משתמשי התוסף.</p></details>
+  <details><summary>אפשר לבטל?</summary><p>בכל רגע, בלחיצה. הניסיון חינם ובלי כרטיס אשראי. אם זה לא חוסך לך כסף — אל תשלם.</p></details>
+ </div>
+</section>
+
+<section id="join">
+ <div class="wrap">
+  <div class="wl">
+   <div>
+    <h2>50 החנויות הראשונות מקבלות 50% הנחה ל-3 חודשים</h2>
+    <p class="lead">השאירו פרטים ונחזור אליכם כשנפתח. שאלה אחת חשובה במיוחד: אחרי אילו מתחרים אתם הכי רוצים לעקוב? זה מה שקובע מה נבנה קודם.</p>
+    <ul>
+     <li>14 יום ניסיון מלא במסלול Pro — בלי כרטיס אשראי</li>
+     <li>המחיר ננעל לשנה שלמה</li>
+     <li>קו ישיר בוואטסאפ לצוות שבונה את המוצר</li>
+     <li>הבקשות שלכם נכנסות ראשונות</li>
+    </ul>
+   </div>
+   <form class="full" id="wlform" novalidate>
+    <div class="fields">
+     <div class="f"><label for="email">מייל *</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@store.co.il"></div>
+     <div class="f2">
+      <div class="f"><label for="store">כתובת החנות</label><input id="store" name="store_url" type="text" inputmode="url" placeholder="www.my-store.co.il" autocomplete="url"></div>
+      <div class="f"><label for="platform">פלטפורמה</label><select id="platform" name="platform"><option value="">בחר…</option><option>Wix</option><option>Konimbo</option><option>Shopify</option><option>WooCommerce</option><option>Magento</option><option>אחר / מותאם</option></select></div>
+     </div>
+     <div class="f2">
+      <div class="f"><label for="catalog">כמה מוצרים בקטלוג?</label><select id="catalog" name="catalog_size"><option value="">בחר…</option><option>עד 50</option><option>50–200</option><option>200–500</option><option>500–1,500</option><option>1,500+</option></select></div>
+      <div class="f"><label for="phone">טלפון (אופציונלי, לוואטסאפ)</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05X-XXXXXXX"></div>
+     </div>
+     <div class="f"><label for="competitors">אחרי אילו מתחרים תרצה לעקוב? (עד 3)</label><textarea id="competitors" name="competitors" placeholder="למשל: KSP, שילב, babystore.co.il"></textarea></div>
+     <div class="f"><span class="f-label" style="font-size:13px;font-weight:700;color:var(--ink2)">איזה מסלול מתאים לך?</span>
+      <div class="plans" role="radiogroup" aria-label="מסלול מועדף">
+       <label><input type="radio" name="plan" value="free"><span>חינמי</span></label>
+       <label><input type="radio" name="plan" value="starter"><span>Starter</span></label>
+       <label><input type="radio" name="plan" value="pro" checked><span>Pro</span></label>
+       <label><input type="radio" name="plan" value="business"><span>Business</span></label>
+      </div>
+     </div>
+     <div class="hp" aria-hidden="true"><label>אל תמלא שדה זה<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+     <button class="btn p" type="submit" style="width:100%;margin-top:6px" id="submitBtn">שריינו לי מקום ברשימה</button>
+     <p class="msg" id="msg" role="status" aria-live="polite"></p>
+     <p class="tiny" style="margin-top:6px">בלי ספאם. מייל אחד כשנפתח, ואולי שאלה אחת בדרך.</p>
+    </div>
+    <div class="done">
+     <div style="font-size:44px">🎉</div>
+     <h3>אתם ברשימה!</h3>
+     <p>נחזור אליכם ברגע שנפתח. בינתיים — אם בא לכם לספר לנו על המתחרים שלכם ב-20 דקות שיחה, פשוט תענו למייל האישור.</p>
+    </div>
+   </form>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap">
+  © 2026 Shamze Radar · שם זה זול יותר &nbsp;·&nbsp; <a href="#" id="mailto">צור קשר</a> <span id="waLink" hidden>&nbsp;·&nbsp; <a href="#" id="waHref" target="_blank" rel="noopener">וואטסאפ</a></span> &nbsp;·&nbsp; <a href="privacy.html">מדיניות פרטיות</a> &nbsp;·&nbsp; <a href="terms.html">תנאי שימוש</a>
+ </div>
+</footer>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+ {"@type":"Question","name":"מאיפה המחירים מגיעים?","acceptedAnswer":{"@type":"Answer","text":"מ-Google Shopping ישראל וממעקב ישיר אחרי קישורים שהלקוח מדביק. ליד כל מחיר מוצג מתי נבדק ומאיזה מקור."}},
+ {"@type":"Question","name":"כמה מהר אדע על שינוי?","acceptedAnswer":{"@type":"Answer","text":"מוצרים רגילים נבדקים פעם ביום, מוצרים קריטיים עד 4 פעמים ביום עם התראה מיידית בוואטסאפ."}},
+ {"@type":"Question","name":"האם יש התראה גם כשהשוק עולה?","acceptedAnswer":{"@type":"Answer","text":"כן. כשהמחיר הנמוך בשוק עולה מעל המחיר שלך מתקבלת התראת מרווח פנוי עם הסכום שאפשר להעלות ולהישאר הזול."}}
+]}
+</script>
+
+<script>
+(function(){
+  var C = window.RADAR_CONFIG || {};
+  var hdr = document.getElementById('hdr');
+  addEventListener('scroll', function(){ hdr.classList.toggle('sc', scrollY > 8); }, {passive:true});
+
+  // ---- analytics (GA4 optional) ----
+  if (C.GA4_ID) {
+    var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + C.GA4_ID; document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || []; window.gtag = function(){ dataLayer.push(arguments); }; gtag('js', new Date()); gtag('config', C.GA4_ID);
+  }
+  function track(name, params){ try { if (window.gtag) gtag('event', name, params || {}); } catch(e){} }
+  window.track = track;
+
+  // ---- contact links ----
+  var m = document.getElementById('mailto'); if (C.CONTACT_EMAIL) m.href = 'mailto:' + C.CONTACT_EMAIL;
+  if (C.WHATSAPP_NUMBER) { document.getElementById('waLink').hidden = false; document.getElementById('waHref').href = 'https://wa.me/' + C.WHATSAPP_NUMBER; }
+
+  // ---- fake door: plan buttons preselect plan + track ----
+  var form = document.getElementById('wlform');
+  document.querySelectorAll('[data-plan]').forEach(function(a){
+    a.addEventListener('click', function(){
+      var p = a.getAttribute('data-plan');
+      var r = form.querySelector('input[name=plan][value="' + p + '"]'); if (r) r.checked = true;
+      form.dataset.entryPlan = p;
+      track('plan_click', {plan: p});
+    });
+  });
+  document.querySelectorAll('[data-track]').forEach(function(a){ a.addEventListener('click', function(){ track(a.getAttribute('data-track')); }); });
+
+  // ---- mini form: take email, jump to full form ----
+  var mini = document.getElementById('miniform');
+  mini.addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = document.getElementById('mini-email').value.trim();
+    document.getElementById('email').value = v;
+    track('hero_email_submit');
+    location.hash = '#join';
+    setTimeout(function(){ (v ? document.getElementById('store') : document.getElementById('email')).focus(); }, 400);
+  });
+
+  // ---- full form submit ----
+  var msg = document.getElementById('msg'), btn = document.getElementById('submitBtn');
+  function isEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    msg.className = 'msg'; msg.textContent = '';
+    var data = {}; new FormData(form).forEach(function(v,k){ data[k] = String(v).trim(); });
+    if (data.website) { form.classList.add('sent'); return; }            // honeypot: pretend success
+    if (!isEmail(data.email)) { msg.className = 'msg err'; msg.textContent = 'נראה שהמייל לא תקין — אפשר לבדוק שוב?'; document.getElementById('email').focus(); return; }
+    delete data.website;
+    data.entry_plan = form.dataset.entryPlan || '';
+    data.page = location.href; data.referrer = document.referrer; data.ts = new Date().toISOString();
+    data.utm = location.search.slice(1);
+    btn.disabled = true; btn.textContent = 'שולח…';
+    var done = function(){ form.classList.add('sent'); track('waitlist_submit', {plan: data.plan}); try{ localStorage.setItem('radar_wl','1'); }catch(e){} };
+    var fail = function(){ btn.disabled = false; btn.textContent = 'שריינו לי מקום ברשימה'; msg.className = 'msg err'; msg.textContent = 'משהו השתבש בשליחה. נסו שוב, או כתבו לנו במייל ' + (C.CONTACT_EMAIL || ''); };
+    if (!C.WAITLIST_ENDPOINT) { console.info('[Radar] demo mode — waitlist payload:', data); setTimeout(done, 500); return; }
+    // text/plain avoids a CORS preflight (works with Apps Script + most form backends)
+    fetch(C.WAITLIST_ENDPOINT, { method:'POST', mode:'cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(data) })
+      .then(function(r){ if (r.ok || r.type === 'opaque') done(); else throw new Error(r.status); })
+      .catch(function(){
+        // fallback: no-cors fire-and-forget (Apps Script redirects; response is opaque but the row is written)
+        fetch(C.WAITLIST_ENDPOINT, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(data) }).then(done).catch(fail);
+      });
+  });
+})();
+function toggleMenu(){ var n=document.getElementById('mnav'), b=document.querySelector('.burger'); var o=n.classList.toggle('open'); b.setAttribute('aria-expanded', o); }
+</script>
+</body>
+</html>
